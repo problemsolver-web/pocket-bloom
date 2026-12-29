@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Bloom — A Beautiful Focus Timer That Grows a Garden</title>
+<meta name="description" content="Type one intention, start a calm focus timer, and watch a unique garden grow from your words. Free, no account, export your bloom as a poster. A Pocket Society drop.">
+<link rel="canonical" href="https://problemsolver-web.github.io/pocket-bloom/">
+<meta property="og:title" content="Pocket Bloom — grow your focus"><meta property="og:description" content="One intention. One timer. A garden that grows while you focus. Free, no account."><meta property="og:type" content="website"><meta property="og:url" content="https://problemsolver-web.github.io/pocket-bloom/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pocket Bloom","applicationCategory":"ProductivityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A beautiful focus timer that grows a unique garden from your intention."}</script>
+<style>
+:root{--blue:#0650FE;--coral:#FF6B4A;--yellow:#FFC531;--ink:#101828;--paper:#FFFDF7;--line:#E7E0D2}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--paper);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid var(--line);font-family:system-ui,sans-serif}
+.logo{font-weight:800;letter-spacing:-.02em}.logo i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--coral);margin-right:8px}
+header a{color:var(--blue);text-decoration:none;font-weight:650;font-size:14px}
+main{max-width:1180px;margin:auto;padding:34px 24px 70px;display:grid;grid-template-columns:380px 1fr;gap:44px;align-items:start}
+h1{font-size:clamp(44px,6vw,76px);line-height:.95;letter-spacing:-.045em;margin:18px 0 18px;font-weight:500}
+.lede{font-family:system-ui,sans-serif;font-size:18px;line-height:1.6;color:#475467}
+label{font-family:system-ui,sans-serif;font-weight:700;font-size:14px;display:block;margin:28px 0 8px}
+input{width:100%;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;font-size:19px;background:white;font-family:Georgia,serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font-family:system-ui,sans-serif;font-weight:750;border:2px solid var(--ink);background:white;color:var(--ink);padding:12px 18px;border-radius:999px;cursor:pointer}
+button[aria-pressed=true]{background:var(--yellow)}
+.primary{background:var(--blue);border-color:var(--blue);color:white;font-size:17px;padding:15px 26px}
+.primary:hover{background:#043fc9}.ghost{border-color:var(--line)}
+.stage{background:#0B2A1D;border-radius:28px;padding:18px;box-shadow:0 24px 60px rgba(16,24,40,.18)}
+canvas{width:100%;height:auto;display:block;border-radius:18px;background:#FFF7E6}
+.meta{display:flex;justify-content:space-between;color:#D7E8DC;font-family:system-ui,sans-serif;padding:14px 4px 2px;font-size:14px}
+#clock{font-variant-numeric:tabular-nums;font-weight:800;color:white;font-size:20px}
+.note{font-family:system-ui,sans-serif;color:#667085;line-height:1.6;font-size:14px;margin-top:20px}
+section{max-width:820px;margin:auto;padding:10px 24px 80px}section h2{font-size:36px;letter-spacing:-.03em}section p,section li{font-family:system-ui,sans-serif;line-height:1.75;color:#344054;font-size:17px}
+footer{border-top:1px solid var(--line);padding:24px 28px;font-family:system-ui,sans-serif;color:#667085;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:28px;padding-top:20px}h1{font-size:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="logo"><i></i>Pocket Bloom</div><a href="https://pocketrelay.devdeck.site">Pocket Society</a></header>
+<main>
+<div>
+<h1>Grow your focus.</h1>
+<p class="lede">Type one intention. Start the timer. A garden grows from your words while you work — no account, no noise, nothing to install.</p>
+<label for="intention">Your intention</label>
+<input id="intention" maxlength="42" value="finish the hard thing" autocomplete="off">
+<div class="row" role="group" aria-label="Session length">
+<button class="mins" data-m="5">5 min</button><button class="mins" data-m="15" aria-pressed="true">15 min</button><button class="mins" data-m="25">25 min</button><button class="mins" data-m="50">50 min</button>
+</div>
+<div class="row">
+<button class="primary" id="start">Start growing</button>
+<button id="pause" class="ghost">Pause</button>
+<button id="export" class="ghost">Save poster</button>
+<button id="share" class="ghost">Copy challenge link</button>
+</div>
+<p class="note" id="status">Your garden is unique to your words. Finish the session and it blooms fully. Leave early and it stays a seedling — honest, like focus.</p>
+<p class="note">Free forever · Works offline after first load · Nothing you type leaves your device</p>
+</div>
+<div class="stage"><canvas id="c" width="1000" height="1000" aria-label="A generative garden growing from your intention"></canvas>
+<div class="meta"><span id="stageLabel">Seed</span><span id="clock">15:00</span></div></div>
+</main>
+<section>
+<h2>A focus timer people actually want to look at</h2>
+<p>Most timers punish you with a countdown. Pocket Bloom rewards you with growth. Every intention seeds a different garden — the same words always grow the same flowers, so your poster is proof of a finished session, not a stock image.</p>
+<h2>How it works</h2>
+<ol><li>Write one intention, in English or Bangla.</li><li>Choose 5, 15, 25 or 50 minutes.</li><li>Work while stems, leaves and flowers grow.</li><li>Save the poster or send a challenge link to a friend.</li></ol>
+<h2>Questions</h2>
+<p><strong>Is Pocket Bloom free?</strong> Yes. No account, no ads, no tracking of your intention.</p>
+<p><strong>Can I use it for studying?</strong> Yes — it is built for study sessions, deep work, reading and calm breathing breaks.</p>
+<p><strong>Who made it?</strong> Pocket Society Drops, a small studio making useful, beautiful things people can share.</p>
+</section>
+<footer><span>Pocket Bloom · A Pocket Society drop</span><span>Grow one honest session today.</span></footer>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),inp=document.getElementById('intention'),clock=document.getElementById('clock'),label=document.getElementById('stageLabel'),statusEl=document.getElementById('status');
+let mins=15,total=900,left=900,running=false,timer=null,progress=0;
+const q=new URLSearchParams(location.search);if(q.get('i'))inp.value=q.get('i').slice(0,42);
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed=Math.imul(seed^seed>>>15,2246822507);seed^=seed>>>13;return(seed>>>0)/4294967296}}
+function draw(){
+ const W=1000,H=1000;x.fillStyle='#FFF7E6';x.fillRect(0,0,W,H);
+ x.fillStyle='#FFC531';x.beginPath();x.arc(830,150,74,0,7);x.fill();
+ x.fillStyle='#0B2A1D';x.beginPath();x.ellipse(500,1030,720,190,0,Math.PI,0);x.fill();
+ const r=rng(hash(inp.value.trim().toLowerCase()||'bloom'));
+ const words=(inp.value.trim()||'bloom').split(/\s+/);
+ const stems=Math.max(5,Math.min(15,words.join('').length));
+ const cols=['#FF6B4A','#0650FE','#FFC531','#E94F7A','#7C4DFF'];
+ for(let i=0;i<stems;i++){
+  const bx=110+i*(780/Math.max(1,stems-1))+(r()-.5)*36, hgt=(360+r()*330)*Math.min(1,progress*1.25), sway=(r()-.5)*120, col=cols[Math.floor(r()*cols.length)];
+  x.strokeStyle='#177245';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(bx,920);x.quadraticCurveTo(bx+sway*.3,920-hgt*.55,bx+sway,920-hgt);x.stroke();
+  if(progress>.22){x.fillStyle='#2E9E5B';for(const s of[-1,1]){x.save();x.translate(bx+sway*.45,920-hgt*.48);x.rotate(s*.75);x.beginPath();x.ellipse(s*44,0,48,17,0,0,7);x.fill();x.restore()}}
+  if(progress>.55){const fx=bx+sway,fy=920-hgt,pr=18+44*Math.min(1,(progress-.55)/.45)*(0.75+r()*.5);x.fillStyle=col;for(let p=0;p<8;p++){const a=p*Math.PI/4;x.beginPath();x.ellipse(fx+Math.cos(a)*pr*.72,fy+Math.sin(a)*pr*.72,pr*.55,pr*.34,a,0,7);x.fill()}x.fillStyle='#FFF3C4';x.beginPath();x.arc(fx,fy,pr*.34,0,7);x.fill()}
+ }
+ x.fillStyle='#101828';x.font='italic 44px Georgia';x.textAlign='center';
+ x.fillText('“'+(inp.value.trim()||'bloom')+'”',500,92);
+ x.font='600 25px system-ui';x.fillStyle='#475467';x.fillText('POCKET BLOOM · FOCUS, GROWN',500,132);
+ label.textContent=progress>=1?'In full bloom':progress>.55?'Blooming':progress>.22?'Growing':progress>0?'Sprouting':'Seed';
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tick(){if(left>0){left--;progress=1-left/total;clock.textContent=fmt(left);draw()}if(left===0){clearInterval(timer);running=false;statusEl.textContent='Session complete. Your garden bloomed — save the poster or challenge a friend to grow theirs.';document.getElementById('start').textContent='Grow again'}}
+document.querySelectorAll('.mins').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mins').forEach(o=>o.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');mins=+b.dataset.m;total=left=mins*60;progress=0;clock.textContent=fmt(left);draw()});
+inp.oninput=draw;
+document.getElementById('start').onclick=e=>{if(running)return;if(left===0){left=total;progress=0}running=true;e.target.textContent='Growing…';timer=setInterval(tick,1000);statusEl.textContent='Growing. Put the phone down — your garden is doing the watching.'};
+document.getElementById('pause').onclick=()=>{clearInterval(timer);running=false;document.getElementById('start').textContent='Keep growing';statusEl.textContent='Paused. The garden waits.'};
+document.getElementById('export').onclick=()=>{const a=document.createElement('a');a.download='pocket-bloom.png';a.href=cv.toDataURL('image/png');a.click()};
+document.getElementById('share').onclick=async e=>{const url=location.origin+location.pathname+'?i='+encodeURIComponent(inp.value.trim());try{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}catch{prompt('Copy your challenge link',url)}};
+draw();
+</script></body></html>
