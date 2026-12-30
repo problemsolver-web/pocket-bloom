@@ -48,8 +48,8 @@ footer{border-top:1px solid var(--line);padding:24px 28px;font-family:system-ui,
 <button id="export" class="ghost">Save poster</button>
 <button id="share" class="ghost">Copy challenge link</button>
 </div>
-<p class="note" id="status">Your garden is unique to your words. Finish the session and it blooms fully. Leave early and it stays a seedling — honest, like focus.</p>
-<p class="note">Free forever · Works offline after first load · Nothing you type leaves your device</p>
+<p class="note" id="status" aria-live="polite">Your garden is unique to your words. Finish the session and it blooms fully. Leave early and it stays a seedling — honest, like focus.</p>
+<p class="note">Free forever · No account · Nothing you type leaves your device (a challenge link you copy contains your intention)</p>
 </div>
 <div class="stage"><canvas id="c" width="1000" height="1000" aria-label="A generative garden growing from your intention"></canvas>
 <div class="meta"><span id="stageLabel">Seed</span><span id="clock">15:00</span></div></div>
@@ -75,28 +75,47 @@ function draw(){
  const W=1000,H=1000;x.fillStyle='#FFF7E6';x.fillRect(0,0,W,H);
  x.fillStyle='#FFC531';x.beginPath();x.arc(830,150,74,0,7);x.fill();
  x.fillStyle='#0B2A1D';x.beginPath();x.ellipse(500,1030,720,190,0,Math.PI,0);x.fill();
- const r=rng(hash(inp.value.trim().toLowerCase()||'bloom'));
- const words=(inp.value.trim()||'bloom').split(/\s+/);
- const stems=Math.max(5,Math.min(15,words.join('').length));
- const cols=['#FF6B4A','#0650FE','#FFC531','#E94F7A','#7C4DFF'];
- for(let i=0;i<stems;i++){
-  const bx=110+i*(780/Math.max(1,stems-1))+(r()-.5)*36, hgt=(360+r()*330)*Math.min(1,progress*1.25), sway=(r()-.5)*120, col=cols[Math.floor(r()*cols.length)];
+ const seedKey=inp.value.trim().toLowerCase()||'bloom';
+ if(draw._key!==seedKey){draw._key=seedKey;const r=rng(hash(seedKey));
+  const words=seedKey.split(/\s+/);const stems=Math.max(5,Math.min(15,words.join('').length));
+  const cols=['#FF6B4A','#0650FE','#FFC531','#E94F7A','#7C4DFF'];
+  draw._plants=Array.from({length:stems},(_,i)=>({bx:110+i*(780/Math.max(1,stems-1))+(r()-.5)*36,
+   fullH:360+r()*330,sway:(r()-.5)*120,col:cols[Math.floor(r()*cols.length)],prScale:.75+r()*.5}));}
+ for(const pl of draw._plants){
+  const bx=pl.bx, hgt=pl.fullH*Math.min(1,progress*1.25), sway=pl.sway, col=pl.col;
   x.strokeStyle='#177245';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(bx,920);x.quadraticCurveTo(bx+sway*.3,920-hgt*.55,bx+sway,920-hgt);x.stroke();
   if(progress>.22){x.fillStyle='#2E9E5B';for(const s of[-1,1]){x.save();x.translate(bx+sway*.45,920-hgt*.48);x.rotate(s*.75);x.beginPath();x.ellipse(s*44,0,48,17,0,0,7);x.fill();x.restore()}}
-  if(progress>.55){const fx=bx+sway,fy=920-hgt,pr=18+44*Math.min(1,(progress-.55)/.45)*(0.75+r()*.5);x.fillStyle=col;for(let p=0;p<8;p++){const a=p*Math.PI/4;x.beginPath();x.ellipse(fx+Math.cos(a)*pr*.72,fy+Math.sin(a)*pr*.72,pr*.55,pr*.34,a,0,7);x.fill()}x.fillStyle='#FFF3C4';x.beginPath();x.arc(fx,fy,pr*.34,0,7);x.fill()}
+  if(progress>.55){const fx=bx+sway,fy=920-hgt,pr=18+44*Math.min(1,(progress-.55)/.45)*pl.prScale;x.fillStyle=col;for(let p=0;p<8;p++){const a=p*Math.PI/4;x.beginPath();x.ellipse(fx+Math.cos(a)*pr*.72,fy+Math.sin(a)*pr*.72,pr*.55,pr*.34,a,0,7);x.fill()}x.fillStyle='#FFF3C4';x.beginPath();x.arc(fx,fy,pr*.34,0,7);x.fill()}
  }
- x.fillStyle='#101828';x.font='italic 44px Georgia';x.textAlign='center';
- x.fillText('“'+(inp.value.trim()||'bloom')+'”',500,92);
+ x.fillStyle='#101828';x.textAlign='center';
+ const title='“'+(inp.value.trim()||'bloom')+'”';let fs=44;
+ x.font='italic '+fs+'px Georgia';
+ while(x.measureText(title).width>880&&fs>20){fs-=2;x.font='italic '+fs+'px Georgia'}
+ x.fillText(title,500,92);
  x.font='600 25px system-ui';x.fillStyle='#475467';x.fillText('POCKET BLOOM · FOCUS, GROWN',500,132);
  label.textContent=progress>=1?'In full bloom':progress>.55?'Blooming':progress>.22?'Growing':progress>0?'Sprouting':'Seed';
 }
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function tick(){if(left>0){left--;progress=1-left/total;clock.textContent=fmt(left);draw()}if(left===0){clearInterval(timer);running=false;statusEl.textContent='Session complete. Your garden bloomed — save the poster or challenge a friend to grow theirs.';document.getElementById('start').textContent='Grow again'}}
-document.querySelectorAll('.mins').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mins').forEach(o=>o.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');mins=+b.dataset.m;total=left=mins*60;progress=0;clock.textContent=fmt(left);draw()});
+let endAt=null;
+function syncLeft(){if(endAt!==null)left=Math.max(0,Math.ceil((endAt-Date.now())/1000));progress=total?1-left/total:0;clock.textContent=fmt(left)}
+function tick(){syncLeft();draw();
+ if(left===0&&running){clearInterval(timer);running=false;endAt=null;inp.disabled=false;
+  statusEl.textContent='Session complete. Your garden bloomed — save the poster or challenge a friend to grow theirs.';
+  document.getElementById('start').textContent='Grow again'}}
+document.querySelectorAll('.mins').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mins').forEach(o=>o.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');
+ clearInterval(timer);running=false;endAt=null;inp.disabled=false;document.getElementById('start').textContent='Start growing';
+ mins=+b.dataset.m;total=left=mins*60;progress=0;clock.textContent=fmt(left);draw()});
 inp.oninput=draw;
-document.getElementById('start').onclick=e=>{if(running)return;if(left===0){left=total;progress=0}running=true;e.target.textContent='Growing…';timer=setInterval(tick,1000);statusEl.textContent='Growing. Put the phone down — your garden is doing the watching.'};
-document.getElementById('pause').onclick=()=>{clearInterval(timer);running=false;document.getElementById('start').textContent='Keep growing';statusEl.textContent='Paused. The garden waits.'};
-document.getElementById('export').onclick=()=>{const a=document.createElement('a');a.download='pocket-bloom.png';a.href=cv.toDataURL('image/png');a.click()};
+document.getElementById('start').onclick=e=>{if(running)return;if(left===0){left=total;progress=0}
+ running=true;inp.disabled=true;endAt=Date.now()+left*1000;e.target.textContent='Growing…';
+ clearInterval(timer);timer=setInterval(tick,250);tick();
+ statusEl.textContent='Growing. Put the phone down — your garden is doing the watching.'};
+document.getElementById('pause').onclick=()=>{if(!running){statusEl.textContent='Nothing is growing yet — press Start growing first.';return}
+ syncLeft();clearInterval(timer);running=false;endAt=null;inp.disabled=false;
+ document.getElementById('start').textContent='Keep growing';statusEl.textContent='Paused. The garden waits.'};
+document.addEventListener('visibilitychange',()=>{if(running&&!document.hidden)tick()});
+document.getElementById('export').onclick=()=>{const a=document.createElement('a');a.download='pocket-bloom.png';a.href=cv.toDataURL('image/png');a.click();
+ if(progress<1)statusEl.textContent='Saved as a seedling — finish the session for the full bloom poster.'};
 document.getElementById('share').onclick=async e=>{const url=location.origin+location.pathname+'?i='+encodeURIComponent(inp.value.trim());try{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}catch{prompt('Copy your challenge link',url)}};
 draw();
 </script></body></html>
